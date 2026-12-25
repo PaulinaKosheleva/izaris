@@ -39,7 +39,7 @@ jobs:
             await host.getByText('Снеговики',{exact:true}).first().waitFor({timeout:30000});
             console.log('PHONE_TEAM_CONNECTED');
             await host.locator('#startBoard').click();
-            await mobile.getByText('Смотрите на экран ведущего').waitFor({timeout:10000});
+            await mobile.getByText('Выбирайте категории на большом экране.',{exact:false}).waitFor({timeout:10000});
             console.log('ROUND_ONE_SYNCED');
             await host.locator('#toPhones').click();
             await mobile.getByText('Телефоны на старт').waitFor({timeout:10000});
