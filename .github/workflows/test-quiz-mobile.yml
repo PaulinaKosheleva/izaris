@@ -39,6 +39,9 @@ jobs:
             await host.getByText('Снеговики',{exact:true}).first().waitFor({timeout:30000});
             console.log('PHONE_TEAM_CONNECTED');
             await host.locator('#startBoard').click();
+            await mobile.waitForTimeout(1500);
+            console.log('PHONE_AFTER_ROUND_1',(await mobile.locator('body').innerText()).slice(0,1400));
+            console.log('HOST_AFTER_ROUND_1',(await host.locator('body').innerText()).slice(0,700));
             await mobile.getByText('Выбирайте категории на большом экране.',{exact:false}).waitFor({timeout:10000});
             console.log('ROUND_ONE_SYNCED');
             await host.locator('#toPhones').click();
