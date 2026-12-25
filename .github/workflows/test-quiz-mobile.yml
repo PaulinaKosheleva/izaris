@@ -15,7 +15,7 @@ jobs:
         run: npm install --no-save playwright-core
       - name: Verify live site and two devices
         env:
-          URL: https://super-garlic-hi3lf.ship.place/
+          URL: https://desert-store-kwzlu.ship.place/
         run: |
           node <<'NODE'
           const {chromium}=require('playwright-core');
