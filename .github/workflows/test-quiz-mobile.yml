@@ -1,0 +1,52 @@
+name: Test quiz on desktop and phone
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/test-quiz-mobile.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install browser testing library
+        run: npm install --no-save playwright-core
+      - name: Verify live site and two devices
+        env:
+          URL: https://raw.githack.com/PaulinaKosheleva/izaris/main/russian-quiz/index.html
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright-core');
+          (async()=>{
+            const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+            const host=await b.newPage({viewport:{width:1366,height:900}});
+            host.on('pageerror',e=>console.log('HOST_JS_ERROR',e.message));
+            await host.goto(process.env.URL,{waitUntil:'domcontentloaded',timeout:30000});
+            await host.locator('#host').click();
+            await host.locator('#link').waitFor({timeout:30000});
+            const join=await host.locator('#link').inputValue();
+            console.log('HOST_READY',join);
+            const mobile=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+            mobile.on('pageerror',e=>console.log('PHONE_JS_ERROR',e.message));
+            await mobile.goto(join,{waitUntil:'domcontentloaded',timeout:30000});
+            await mobile.locator('#teamName').fill('Снеговики');
+            await mobile.locator('#join').click();
+            await host.getByText('Снеговики',{exact:true}).first().waitFor({timeout:30000});
+            console.log('PHONE_TEAM_CONNECTED');
+            await host.locator('#startBoard').click();
+            await mobile.getByText('Смотрите на экран ведущего').waitFor({timeout:10000});
+            console.log('ROUND_ONE_SYNCED');
+            await host.locator('#toPhones').click();
+            await mobile.getByText('Телефоны на старт').waitFor({timeout:10000});
+            await host.locator('#nextQ').click();
+            await mobile.getByText('ПРИГОТОВИЛИСЬ!').waitFor({timeout:10000});
+            await mobile.locator('.option').first().waitFor({timeout:15000});
+            await mobile.locator('.option').first().click();
+            await mobile.locator('#submitAnswer').click();
+            await mobile.getByText('Ответ отправлен').waitFor({timeout:10000});
+            console.log('ROUND_TWO_ANSWER_SENT');
+            await b.close();
+          })().catch(e=>{console.error('TEST_FAIL',e.message);process.exit(1)});
+          NODE
