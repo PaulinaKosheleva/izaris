@@ -55,7 +55,7 @@ let mode="entry",peer=null,connections=new Map(),hostConn=null,room="",teams={},
 setInterval(()=>{now=Date.now();tick();},180);
 function persist(){try{sessionStorage.setItem("nyru_teams",JSON.stringify(teams))}catch(e){}}
 function send(conn,msg){try{if(conn&&conn.open)conn.send(msg)}catch(e){}}
-function broadcast(msg){Object.values(connections).forEach(c=>send(c,msg))}
+function broadcast(msg){for(const c of connections.values())send(c,msg)}
 function state(){return {type:"state",teams,stage,room,opened,idx,timerEnds,round2started,current:stage==="r2question"?{idx,tag:tasks[idx]?.tag,q:tasks[idx]?.q,o:tasks[idx]?.o,type:tasks[idx]?.type,t:tasks[idx]?.t,ends:timerEnds}:null,roundEnds,roundStarted}}
 function sync(){broadcast(state());render();}
 function msg(s){notice=s;render()}
