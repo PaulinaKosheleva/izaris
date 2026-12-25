@@ -1,0 +1,22 @@
+name: Publish Russian quiz to Netlify
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/netlify-anonymous-quiz.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Netlify CLI
+        run: npm install --global netlify-cli@latest
+      - name: Deploy public quiz anonymously
+        shell: bash
+        run: |
+          set -o pipefail
+          timeout 160s netlify deploy --allow-anonymous --dir=russian-quiz --no-build --json 2>&1 | tee /tmp/netlify-output.log
+          echo "PUBLIC_DEPLOY_OUTPUT_COMPLETE"
