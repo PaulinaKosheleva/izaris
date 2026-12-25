@@ -38,6 +38,9 @@ jobs:
             await mobile.goto(join,{waitUntil:'domcontentloaded',timeout:30000});
             await mobile.locator('#teamName').fill('Снеговики');
             await mobile.locator('#join').click();
+            await mobile.waitForTimeout(2500);
+            console.log('HOST_DEBUG',await host.evaluate(()=>({role,connected,peerOpen:peer?.open,peerId:peer?.id,clients:conns.size,notice})));
+            console.log('PHONE_DEBUG',await mobile.evaluate(()=>({role,connected,peerOpen:peer?.open,peerId:peer?.id,connOpen:hostConn?.open,notice,stage})));
             await host.getByText('Снеговики',{exact:true}).first().waitFor({timeout:30000});
             console.log('PHONE_TEAM_CONNECTED');
             await host.locator('#startBoard').click();
