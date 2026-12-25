@@ -47,7 +47,7 @@ jobs:
             await host.locator('#toPhones').click();
             await mobile.getByText('Телефоны на старт').waitFor({timeout:10000});
             await host.locator('#nextQ').click();
-            await mobile.getByText('ПУНКТУАЦИОННЫЙ СНЕГОПАД').waitFor({timeout:10000});
+            await mobile.getByText('ЗАПЯТЫЕ ПОД ЁЛКОЙ').waitFor({timeout:10000});
             await host.locator('#startBlock').click();
             await mobile.getByText('ПРИГОТОВИЛИСЬ!').waitFor({timeout:10000});
             await mobile.locator('.option').first().waitFor({timeout:15000});
