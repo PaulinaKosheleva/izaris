@@ -1,0 +1,27 @@
+name: Check public quiz availability
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/check-public-quiz.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test hosted HTML endpoints
+        shell: bash
+        run: |
+          set +e
+          for url in \
+            "https://raw.githack.com/PaulinaKosheleva/izaris/main/russian-quiz/index.html" \
+            "https://cdn.jsdelivr.net/gh/PaulinaKosheleva/izaris@main/russian-quiz/index.html" \
+            "https://paulinakosheleva.github.io/izaris/russian-quiz/"
+          do
+            echo "TEST_URL=$url"
+            curl --location --silent --show-error --max-time 20 -o /tmp/quiz-page -w 'HTTP=%{http_code};TYPE=%{content_type};BYTES=%{size_download}\n' "$url"
+            grep -q 'Ёлки-палки' /tmp/quiz-page && echo "CONTENT_OK=YES" || echo "CONTENT_OK=NO"
+          done
+          echo "END_CHECK"
