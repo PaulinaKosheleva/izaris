@@ -27,7 +27,9 @@ jobs:
             host.on('requestfailed',q=>console.log('REQ_FAILED',q.url(),q.failure()?.errorText));
             await host.goto(process.env.URL,{waitUntil:'domcontentloaded',timeout:30000});
             console.log('OPEN_TITLE',await host.title(),'URL',host.url(),'BODY', (await host.locator('body').innerText()).slice(0,450),'HOST_COUNT',await host.locator('#host').count());
-            await host.locator('#host').click();
+            await host.locator('#teacherMode').click();
+            await host.locator('#teacherPass').fill(await host.evaluate(()=>PASS));
+            await host.locator('#teacherEnter').click();
             await host.locator('#link').waitFor({timeout:30000});
             const join=await host.locator('#link').inputValue();
             console.log('HOST_READY',join);
