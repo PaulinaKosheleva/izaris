@@ -1,0 +1,29 @@
+name: Publish public classroom quiz
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-open-quiz.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish standalone HTML without sign-in
+        shell: bash
+        run: |
+          set -e
+          curl --fail-with-body --location --silent --show-error --max-time 60 \
+            -X POST https://ship.page/deploy \
+            -H "Content-Type: text/html" \
+            --data-binary @russian-quiz/index.html > /tmp/ship-result.json
+          python3 - <<'PY'
+          import json
+          with open('/tmp/ship-result.json',encoding='utf-8') as f: r=json.load(f)
+          url=r.get('url') or r.get('site_url') or r.get('live_url')
+          if not url: raise RuntimeError('No published URL in reply. Keys: '+repr(list(r)))
+          print('PUBLISHED_QUIZ_URL='+url)
+          PY
