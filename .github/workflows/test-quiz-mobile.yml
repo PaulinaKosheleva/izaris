@@ -60,6 +60,15 @@ jobs:
             await mobile.locator('#submitAnswer').click();
             await mobile.getByText('Ответ отправлен').waitFor({timeout:10000});
             console.log('ROUND_TWO_ANSWER_SENT');
+            await host.evaluate(()=>bonusStart());
+            await mobile.getByText('Секретная миссия',{exact:false}).waitFor({timeout:10000});
+            await host.locator('#nextBonus').click();
+            await host.locator('#startBlock').click();
+            await mobile.locator('#typed').waitFor({timeout:14000});
+            console.log('BONUS_MATCHING_VISIBLE');
+            await host.evaluate(()=>finish());
+            await mobile.getByText('Наши победители!',{exact:false}).waitFor({timeout:10000});
+            console.log('PODIUM_SYNCED');
             await b.close();
           })().catch(e=>{console.error('TEST_FAIL',e.message);process.exit(1)});
           NODE
